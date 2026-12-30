@@ -72,17 +72,31 @@ body.biz #aktar{display:none}
 .kutular{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
 .kutular div{background:#fff8fa;border-radius:18px;padding:10px 4px;display:flex;flex-direction:column}
 .kutular b{font-size:1.25rem}.kutular span{font-size:.72rem}.soz{font:italic 1.1rem Georgia,serif;margin:18px 0 0}
+#karsila{position:fixed;inset:0;z-index:200;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center;background:linear-gradient(160deg,#ffd9e6,#f6b3cb);color:#5c1731;transition:opacity .6s}
+#karsila.git{opacity:0;pointer-events:none}
+.k-kalp{font-size:6rem;animation:atis 1.2s infinite}
+#k-soz{font:italic 700 1.7rem/1.4 Georgia,serif;animation:belir 1s .3s both}
+#karsila span{position:absolute;bottom:-50px;animation:uc 3.2s ease-in both}
+@keyframes belir{from{opacity:0;transform:translateY(20px)}}
+@keyframes uc{to{transform:translateY(-110vh) rotate(25deg)}}
 </style>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Borç Takibi">
 </head>
 <body>
+<div id="karsila"><div class="k-kalp">💗</div><p id="k-soz"></p></div>
+<script>
+(()=>{const h=new Date().getHours(),e=document.getElementById('karsila');
+document.getElementById('k-soz').textContent='seni seviyorum bengisucuğum '+(h>=5&&h<12?'günaydın':h>=12&&h<18?'tünaydın':'iyi geceler')+' 🎀';
+for(let i=0;i<18;i++){const k=document.createElement('span');k.textContent=['🎀','💕','🌸','💖'][i%4];k.style.cssText=`left:${Math.random()*92}%;animation-delay:${Math.random()*1.5}s;font-size:${18+Math.random()*18}px`;e.append(k)}
+const kapat=()=>{e.classList.add('git');setTimeout(()=>e.remove(),600)};e.onclick=kapat;setTimeout(kapat,3800)})();
+</script>
 <div id="giris" hidden><form id="gf"><h2>Borç Takibi</h2><input id="ep" type="email" autocomplete="username" placeholder="E-posta" required><input id="sf" type="password" autocomplete="current-password" placeholder="Şifre" required><button class="ana">Giriş yap</button><p><small id="gh"></small></p></form></div>
 <main>
 <header id="ask">B <button type="button" id="kalp" aria-label="Kalp yağdır">❤️</button> U</header>
 <section id="ozet"><small>Kalan toplam borç</small><div id="toplam"></div><small id="bilgi"></small><div id="halka"><b id="yuzde"></b></div></section>
 <p><small id="ortak"></small></p><button id="aktar" class="ana" hidden>Bu telefondaki borçları ortak listeye ekle</button>
-<nav><button data-s="borc">Borçlar</button><button data-s="plan">Biz</button><button data-s="gecmis">Geçmiş</button><button data-s="yedek">Yedek</button></nav>
+<nav><button data-s="plan">Biz</button><button data-s="borc">Borçlar</button><button data-s="gecmis">Geçmiş</button><button data-s="yedek">Yedek</button></nav>
 <div id="borc"><div id="liste"></div>
 <form id="ekle"><h2 id="fbaslik">Borç ekle</h2>
 <small>Banka seç ya da aşağıya kendin yaz</small><div id="bankalar"></div>
@@ -184,7 +198,7 @@ if(kalan(b))alt.append(g,o);al.append(d,x);al.style.marginTop='8px';
 k.append(ust,el('small',not),c,alt,al);$('liste').append(k)});
 bizCiz();gecmisCiz();
 }
-const sekme=id=>{for(const n of['borc','plan','gecmis','yedek'])$(n).hidden=n!==id;$('ozet').hidden=$('ortak').parentNode.hidden=id==='plan';document.body.classList.toggle('biz',id==='plan');document.querySelectorAll('nav button').forEach(b=>b.className=b.dataset.s===id?'ana':'')};
+const sekme=id=>{for(const n of['borc','plan','gecmis','yedek'])$(n).hidden=n!==id;$('ozet').hidden=$('ortak').parentNode.hidden=id==='plan';document.body.classList.toggle('biz',id==='plan');$('ask').hidden=id==='plan';document.querySelectorAll('nav button').forEach(b=>b.className=b.dataset.s===id?'ana':'')};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>sekme(b.dataset.s));
 $('hf').onsubmit=e=>{e.preventDefault();const hedef=sayi($('htutar').value),ad=$('had').value.trim();if(!hedef||!ad)return;const id=yeniId();yaz('hayaller/'+id,{id,ad,hedef,var:0,z:Date.now()});log(`Yeni hayal: ${ad} ✨`);e.target.reset()};
 $('ekle').onsubmit=e=>{e.preventDefault();const t=sayi($('tutar').value),ad=$('ad').value.trim();if(!t||!ad)return;
@@ -203,7 +217,7 @@ $('ortak').textContent='Ortak liste: eşinle aynı kayıtları görüyorsunuz.';
 if(ad==='borclar'&&eski&&eski.borclar.length&&!q.docs.length&&!q.metadata?.fromCache)$('aktar').hidden=false;else if(ad==='borclar')$('aktar').hidden=true},()=>$('ortak').textContent='Ortak liste okunamadı. Sayfayı yeniden aç.');
 }
 $('aktar').onclick=()=>{aktar(eski);$('aktar').hidden=true};
-sekme('borc');ciz();basla();
+sekme('plan');ciz();basla();
 </script>
 <script>
 document.getElementById('kalp').onclick=()=>{for(let i=0;i<50;i++){const k=document.createElement('span');k.className='yagan';k.textContent=['❤️','💕','💖','💗','🩵'][i%5];k.style.left=Math.random()*95+'vw';k.style.fontSize=18+Math.random()*24+'px';k.style.animationDuration=2+Math.random()*2+'s';k.style.animationDelay=Math.random()*1.2+'s';k.onanimationend=()=>k.remove();document.body.append(k)}};
