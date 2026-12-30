@@ -79,15 +79,21 @@ body.biz #aktar{display:none}
 #karsila span{position:absolute;bottom:-50px;animation:uc 3.2s ease-in both}
 @keyframes belir{from{opacity:0;transform:translateY(20px)}}
 @keyframes uc{to{transform:translateY(-110vh) rotate(25deg)}}
+.ikili{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}.ikili div{background:#fff8fa;border-radius:18px;padding:10px;display:flex;flex-direction:column}.ikili b{font-size:2.4rem}
+.emojiler{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:10px}.emojiler button{font-size:1.4rem;padding:8px 0;background:#fff8fa}
+#isf{background:none!important;border:0!important;box-shadow:none;padding:0;margin:0 0 8px}#isf input{margin:0}
+.is{margin-top:6px}.is button{background:#fff8fa}.is button:first-child{flex:1;text-align:left}.is .bitti{text-decoration:line-through;opacity:.65}
 </style>
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Borç Takibi">
+<meta name="apple-mobile-web-app-title" content="B &amp; U">
 </head>
 <body>
 <div id="karsila"><div class="k-kalp">💗</div><p id="k-soz"></p></div>
 <script>
 (()=>{const h=new Date().getHours(),e=document.getElementById('karsila');
-document.getElementById('k-soz').textContent='seni seviyorum bengisucuğum '+(h>=5&&h<12?'günaydın':h>=12&&h<18?'tünaydın':'iyi geceler')+' 🎀';
+let kim='';try{kim=localStorage.getItem('kimim')}catch(x){}
+document.getElementById('k-soz').textContent=kim==='utkan'?'hoşgeldin kralım 👑':'seni seviyorum bengisucuğum '+(h>=5&&h<12?'günaydın':h>=12&&h<18?'tünaydın':'iyi geceler')+' 🎀';
 for(let i=0;i<18;i++){const k=document.createElement('span');k.textContent=['🎀','💕','🌸','💖'][i%4];k.style.cssText=`left:${Math.random()*92}%;animation-delay:${Math.random()*1.5}s;font-size:${18+Math.random()*18}px`;e.append(k)}
 const kapat=()=>{e.classList.add('git');setTimeout(()=>e.remove(),600)};e.onclick=kapat;setTimeout(kapat,3800)})();
 </script>
@@ -108,8 +114,10 @@ const kapat=()=>{e.classList.add('git');setTimeout(()=>e.remove(),600)};e.onclic
 <small>Son ödeme tarihi</small><input id="tarih" type="date">
 <button class="ana" style="width:100%">Kaydet</button></form></div>
 <div id="plan" hidden><section id="hero"><div id="sayac"></div></section>
+<section><h2>Bugün nasıl hissediyoruz?</h2><div id="ruh"></div></section>
 <div id="hayaller"></div>
-<form id="hf"><h2>Yeni hayalimiz ✨</h2><input id="had" placeholder="Örn. tatil" required maxlength="40"><input id="htutar" inputmode="decimal" placeholder="Hedef tutar (TL)" required><button class="ana" style="width:100%">Ekle</button></form></div>
+<form id="hf"><h2>Yeni hayalimiz ✨</h2><input id="had" placeholder="Örn. tatil" required maxlength="40"><input id="htutar" inputmode="decimal" placeholder="Hedef tutar (TL)" required><button class="ana" style="width:100%">Ekle</button></form>
+<section><h2>Birlikte yapılacaklar ✅</h2><form id="isf" class="satir"><input id="isad" placeholder="Örn. sinemaya gidelim" required maxlength="60"><button class="ana">Ekle</button></form><div id="isler"></div></section></div>
 <div id="gecmis" hidden></div>
 <div id="yedek" hidden><section><h2>Yedekle / geri yükle</h2><p><small>Metni kopyalayıp güvenli bir yere sakla. Geri yüklemek için kutuya yapıştır.</small></p><textarea id="metin" rows="6"></textarea><div class="satir"><button id="al" class="ana">Yedeği kopyala</button><button id="yukle">Geri yükle</button></div><small id="durum"></small></section></div>
 </main>
@@ -117,10 +125,9 @@ const kapat=()=>{e.classList.add('git');setTimeout(()=>e.remove(),600)};e.onclic
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-function giris(){return new Promise(ok=>{const $=i=>document.getElementById(i);$('giris').hidden=false;
-if(!window.firebase){$('gh').textContent='Bağlantı kurulamadı. Sayfayı yenile.';return}
+function giris(){return new Promise(ok=>{const $=i=>document.getElementById(i);if(!window.firebase){$('giris').hidden=false;$('gh').textContent='Bağlantı kurulamadı. Sayfayı yenile.';return}
 firebase.initializeApp({apiKey:"AIzaSyA866EHsni60PP9lgyT6ZXz0eFSJPVUJXc",authDomain:"borc-takip-60d83.firebaseapp.com",projectId:"borc-takip-60d83",appId:"1:505022371194:web:9d5e0198977a6d379372c3"});
-const a=firebase.auth();a.onAuthStateChanged(u=>{if(u){$('giris').hidden=true;ok(firebase.firestore())}});
+const a=firebase.auth();a.onAuthStateChanged(u=>{if(u){$('giris').hidden=true;ok(firebase.firestore())}else $('giris').hidden=false});
 $('gf').onsubmit=e=>{e.preventDefault();$('gh').textContent='Giriş yapılıyor…';a.signInWithEmailAndPassword($('ep').value.trim(),$('sf').value).catch(()=>$('gh').textContent='Giriş olmadı. E-posta ve şifreyi kontrol et.')}})}
 </script>
 <script>
@@ -157,6 +164,7 @@ let y=new Date(bugun.getFullYear(),4,25);if(y<bugun||y.getFullYear()===2026)y=ne
 const kala=Math.round((y-bugun)/864e5),o=$('sayac');o.textContent='';
 const soz=['İyi ki sen ❤️','Seninle her gün güzel 🌸','En sevdiğim yer yanın 💕','Birlikte her şey kolay 🤍','Bugün de seni seçiyorum 💖','Gülüşün yeter ✨','Sen benim evimsin 🏡'];
 o.append(el('div','💞','kalpler'),el('div','B & U','isimler'),el('div',String(g),'gun'),el('div','gündür birlikteyiz'),el('small','25 Mayıs 2026’dan beri'));
+const s_=new Date(),ay=(s_.getFullYear()-2026)*12+s_.getMonth()-4-(s_.getDate()<25?1:0);o.append(el('p',`${Math.max(0,ay)+1}. ayımızdayız 🌷`,'soz'));
 const kutular=el('div','','kutular');for(const [n,t] of [[Math.floor(g/7),'hafta'],[g*24,'saat'],[kala,'gün sonra 1. yıl']]){const k=el('div');k.append(el('b',n.toLocaleString('tr-TR')),el('span',y.getFullYear()>2027&&t.includes('yıl')?'gün sonra yıl dönümü':t));kutular.append(k)}
 o.append(kutular,el('p',soz[g%soz.length],'soz'));
 const h=$('hayaller');h.textContent='';
@@ -167,6 +175,17 @@ e.onclick=()=>{const n=sayi(g.value);if(!n)return g.focus();g.value='';g.blur();
 sl.onclick=()=>{if(sl.textContent==='Sil'){sl.textContent='Emin misin?';return}sil('hayaller/'+x.id);log(`${x.ad} hayali silindi`)};
 alt.append(g,e,sl);k.append(ust,c,alt);h.append(k)});
 }
+let ben='';try{ben=localStorage.getItem('kimim')||''}catch(e){}
+function ruhCiz(){const o=$('ruh'),bugun=new Date().toLocaleDateString('sv-SE');o.textContent='';
+if(!ben){const k=el('div','','satir');for(const [id,ad] of [['bengisu','Ben Bengisu'],['utkan','Ben Utkan']]){const b=el('button',ad,'ana');b.onclick=()=>{ben=id;try{localStorage.setItem('kimim',id)}catch(e){}ruhCiz()};k.append(b)}return o.append(el('p','Bu telefon kimin?'),k)}
+const iki=el('div','','ikili');for(const [id,ad] of [['bengisu','Bengisu'],['utkan','Utkan']]){const x=D['ruh/'+id],k=el('div');k.append(el('b',x&&x.gun===bugun?x.e:'❔'),el('span',ad));iki.append(k)}
+const sec=el('div','','emojiler');for(const [e,ad] of [['🥰','aşık'],['😊','mutlu'],['😌','huzurlu'],['🥱','yorgun'],['😢','üzgün'],['😤','sinirli']]){const b=el('button',e);b.type='button';b.setAttribute('aria-label',ad);b.onclick=()=>{yaz('ruh/'+ben,{e,gun:bugun});log(`${ben==='bengisu'?'Bengisu':'Utkan'} bugün ${ad} ${e}`)};sec.append(b)}
+o.append(iki,sec)}
+function isCiz(){const o=$('isler');o.textContent='';
+hepsi('isler/').sort((a,b)=>a.bitti-b.bitti||a.z-b.z).forEach(x=>{const k=el('div','','satir is'),t=el('button',(x.bitti?'✅ ':'⬜ ')+x.ad,x.bitti?'bitti':''),sl=el('button','×');sl.setAttribute('aria-label','Sil');
+t.onclick=()=>{yaz('isler/'+x.id,{...x,bitti:x.bitti?0:1});log(x.bitti?`${x.ad} geri listeye alındı`:`${x.ad} yapıldı ✅`)};
+sl.onclick=()=>{if(sl.textContent==='×'){sl.textContent='Sil?';return}sil('isler/'+x.id);log(`${x.ad} listeden silindi`)};
+k.append(t,sl);o.append(k)})}
 function gecmisCiz(){
 const o=$('gecmis');o.textContent='';const L=hepsi('olaylar/'),var_=new Set(L.map(x=>x.oid));
 for(const p of v.gecmis||[])if(!var_.has(p.oid))L.push({m:`${p.ad}: ${tl(p.n)} ödendi`,oid:p.oid,z:p.z});
@@ -196,10 +215,11 @@ d.onclick=()=>{duzen=b.id;for(const f of['ad','tur','tutar','faiz','asgari','tar
 x.onclick=()=>{if(x.textContent==='Sil'){x.textContent='Emin misin?';return}sil('borclar/'+b.id);log(`${b.ad} borcu silindi`)};
 if(kalan(b))alt.append(g,o);al.append(d,x);al.style.marginTop='8px';
 k.append(ust,el('small',not),c,alt,al);$('liste').append(k)});
-bizCiz();gecmisCiz();
+bizCiz();ruhCiz();isCiz();gecmisCiz();
 }
 const sekme=id=>{for(const n of['borc','plan','gecmis','yedek'])$(n).hidden=n!==id;$('ozet').hidden=$('ortak').parentNode.hidden=id==='plan';document.body.classList.toggle('biz',id==='plan');$('ask').hidden=id==='plan';document.querySelectorAll('nav button').forEach(b=>b.className=b.dataset.s===id?'ana':'')};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>sekme(b.dataset.s));
+$('isf').onsubmit=e=>{e.preventDefault();const ad=$('isad').value.trim();if(!ad)return;const id=yeniId();yaz('isler/'+id,{id,ad,bitti:0,z:Date.now()});log(`Listeye eklendi: ${ad}`);e.target.reset()};
 $('hf').onsubmit=e=>{e.preventDefault();const hedef=sayi($('htutar').value),ad=$('had').value.trim();if(!hedef||!ad)return;const id=yeniId();yaz('hayaller/'+id,{id,ad,hedef,var:0,z:Date.now()});log(`Yeni hayal: ${ad} ✨`);e.target.reset()};
 $('ekle').onsubmit=e=>{e.preventDefault();const t=sayi($('tutar').value),ad=$('ad').value.trim();if(!t||!ad)return;
 const eskisi=v.borclar.find(x=>x.id===duzen),id=eskisi?eskisi.id:yeniId();
@@ -212,7 +232,7 @@ async function basla(){
 db=await giris();
 if(!db){try{D=JSON.parse(localStorage.getItem('borc-d'))||{}}catch(e){}$('ortak').textContent='Ortak liste kapalı: kayıtlar yalnız bu cihazda.';if(!Object.keys(D).length&&eski)aktar(eski);return kur()}
 $('ortak').textContent='Ortak liste yükleniyor…';
-for(const ad of['borclar','odemeler','ayar','hayaller','olaylar'])db.collection(ad).onSnapshot(q=>{for(const k in D)if(k.startsWith(ad+'/'))delete D[k];for(const d of q.docs){const x=d.data();D[ad+'/'+d.id]=x}
+for(const ad of['borclar','odemeler','ayar','hayaller','olaylar','ruh','isler'])db.collection(ad).onSnapshot(q=>{for(const k in D)if(k.startsWith(ad+'/'))delete D[k];for(const d of q.docs){const x=d.data();D[ad+'/'+d.id]=x}
 $('ortak').textContent='Ortak liste: eşinle aynı kayıtları görüyorsunuz.';kur();
 if(ad==='borclar'&&eski&&eski.borclar.length&&!q.docs.length&&!q.metadata?.fromCache)$('aktar').hidden=false;else if(ad==='borclar')$('aktar').hidden=true},()=>$('ortak').textContent='Ortak liste okunamadı. Sayfayı yeniden aç.');
 }
