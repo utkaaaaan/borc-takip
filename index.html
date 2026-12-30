@@ -55,6 +55,11 @@ article h2{margin:0}
 img.rozet{object-fit:cover;border-radius:10px}
 #giris{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;justify-content:center;padding:24px}
 #giris form{width:100%;max-width:420px;margin:auto}#giris button{width:100%}
+#ask{display:flex;align-items:center;justify-content:center;gap:6px;font:italic 700 1.7rem Georgia,serif;margin:4px 0 14px}
+#kalp{border:0;background:none;font-size:2rem;padding:4px 8px;animation:atis 1.2s infinite}
+@keyframes atis{15%{transform:scale(1.25)}30%{transform:scale(1)}}
+.yagan{position:fixed;top:-40px;z-index:100;pointer-events:none;animation:dus linear forwards}
+@keyframes dus{to{transform:translateY(110vh) rotate(40deg)}}
 </style>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Borç Takibi">
@@ -62,6 +67,7 @@ img.rozet{object-fit:cover;border-radius:10px}
 <body>
 <div id="giris" hidden><form id="gf"><h2>Borç Takibi</h2><input id="ep" type="email" autocomplete="username" placeholder="E-posta" required><input id="sf" type="password" autocomplete="current-password" placeholder="Şifre" required><button class="ana">Giriş yap</button><p><small id="gh"></small></p></form></div>
 <main>
+<header id="ask">Bengisu <button type="button" id="kalp" aria-label="Kalp yağdır">❤️</button> Utkan</header>
 <section id="ozet"><small>Kalan toplam borç</small><div id="toplam"></div><small id="bilgi"></small><div id="halka"><b id="yuzde"></b></div></section>
 <p><small id="ortak"></small></p><button id="aktar" class="ana" hidden>Bu telefondaki borçları ortak listeye ekle</button>
 <nav><button data-s="borc">Borçlar</button><button data-s="plan">Plan</button><button data-s="gecmis">Geçmiş</button><button data-s="yedek">Yedek</button></nav>
@@ -194,6 +200,9 @@ if(ad==='borclar'&&eski&&eski.borclar.length&&!q.docs.length&&!q.metadata?.fromC
 }
 $('aktar').onclick=()=>{aktar(eski);$('aktar').hidden=true};
 sekme('borc');ciz();basla();
+</script>
+<script>
+document.getElementById('kalp').onclick=()=>{for(let i=0;i<50;i++){const k=document.createElement('span');k.className='yagan';k.textContent=['❤️','💕','💖','💗','🩵'][i%5];k.style.left=Math.random()*95+'vw';k.style.fontSize=18+Math.random()*24+'px';k.style.animationDuration=2+Math.random()*2+'s';k.style.animationDelay=Math.random()*1.2+'s';k.onanimationend=()=>k.remove();document.body.append(k)}};
 </script>
 </body>
 </html>
