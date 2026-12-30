@@ -61,6 +61,17 @@ img.rozet{object-fit:cover;border-radius:10px}
 .yagan{position:fixed;top:-40px;z-index:100;pointer-events:none;animation:dus linear forwards}
 @keyframes dus{to{transform:translateY(110vh) rotate(40deg)}}
 nav [data-s=plan]::before{content:'❤️'}
+#plan{--kart:#fbe4ec;--cizgi:#f3c6d5;--ana:#f4b4ca;--anaYazi:#5c1731;--koyu:#c2497a;--bg:#fdf3f6}
+#plan section,#plan article,#plan form{background:var(--kart);border-color:var(--cizgi)}
+#plan .ana{color:var(--anaYazi);box-shadow:0 3px 10px #c2497a33}
+#plan article .cubuk{background:#fff6f9}#plan article .cubuk i{background:linear-gradient(90deg,#f49ab9,#c2497a)}
+body.biz #aktar{display:none}
+#plan #hero{background:linear-gradient(160deg,#ffd9e6,#f6b3cb);border:0;text-align:center;padding:26px 16px;color:#5c1731}
+#hero small{color:#7d3350}.kalpler{font-size:2.6rem}.isimler{font:italic 700 1.4rem Georgia,serif}
+.gun{font:800 5rem/1.1 Georgia,serif;margin-top:8px}
+.kutular{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
+.kutular div{background:#fff8fa;border-radius:18px;padding:10px 4px;display:flex;flex-direction:column}
+.kutular b{font-size:1.25rem}.kutular span{font-size:.72rem}.soz{font:italic 1.1rem Georgia,serif;margin:18px 0 0}
 </style>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Borç Takibi">
@@ -82,9 +93,9 @@ nav [data-s=plan]::before{content:'❤️'}
 <input id="asgari" inputmode="decimal" placeholder="Aylık asgari / taksit (isteğe bağlı)">
 <small>Son ödeme tarihi</small><input id="tarih" type="date">
 <button class="ana" style="width:100%">Kaydet</button></form></div>
-<div id="plan" hidden><section><h2>Bizim hikâyemiz ❤️</h2><div id="sayac"></div><small>Tanışma tarihimiz (yılı seç)</small><input id="tanisma" type="date"></section>
+<div id="plan" hidden><section id="hero"><div id="sayac"></div></section>
 <div id="hayaller"></div>
-<form id="hf"><h2>Yeni hayal ✨</h2><input id="had" placeholder="Örn. tatil" required maxlength="40"><input id="htutar" inputmode="decimal" placeholder="Hedef tutar (TL)" required><button class="ana" style="width:100%">Ekle</button></form></div>
+<form id="hf"><h2>Yeni hayalimiz ✨</h2><input id="had" placeholder="Örn. tatil" required maxlength="40"><input id="htutar" inputmode="decimal" placeholder="Hedef tutar (TL)" required><button class="ana" style="width:100%">Ekle</button></form></div>
 <div id="gecmis" hidden></div>
 <div id="yedek" hidden><section><h2>Yedekle / geri yükle</h2><p><small>Metni kopyalayıp güvenli bir yere sakla. Geri yüklemek için kutuya yapıştır.</small></p><textarea id="metin" rows="6"></textarea><div class="satir"><button id="al" class="ana">Yedeği kopyala</button><button id="yukle">Geri yükle</button></div><small id="durum"></small></section></div>
 </main>
@@ -110,7 +121,6 @@ function kur(){
 const al=p=>Object.keys(D).filter(k=>k.startsWith(p)).map(k=>D[k]),od=al('odemeler/').sort((a,b)=>a.z-b.z);
 v.borclar=al('borclar/').map(b=>({...b,taban:b.odenen,odenen:b.odenen+od.filter(o=>o.borc===b.id).reduce((t,o)=>t+o.n,0)}));
 v.gecmis=od.filter(o=>D['borclar/'+o.borc]);
-const t=(D['ayar/biz']||{}).tanisma||'';if(document.activeElement!==$('tanisma'))$('tanisma').value=t;
 const f=document.activeElement;
 if(f&&f.tagName==='INPUT'&&($('liste').contains(f)||$('hayaller').contains(f)))f.addEventListener('blur',()=>setTimeout(kur,300),{once:true});else ciz();
 }
@@ -127,11 +137,14 @@ for(const ad in BANKA){const d=el('button');d.type='button';d.append(rozet(ad),a
 function log(m,oid){const u=window.firebase&&firebase.apps.length&&firebase.auth().currentUser,id=yeniId();yaz('olaylar/'+id,{m,oid:oid||'',kim:u?u.email.split('@')[0]:'',z:Date.now()})}
 const hepsi=p=>Object.keys(D).filter(k=>k.startsWith(p)).map(k=>D[k]);
 function bizCiz(){
-const t=(D['ayar/biz']||{}).tanisma,bugun=new Date();bugun.setHours(0,0,0,0);
-let y=new Date(bugun.getFullYear(),4,25);if(y<bugun)y.setFullYear(y.getFullYear()+1);
+const bugun=new Date();bugun.setHours(0,0,0,0);
+const g=Math.max(0,Math.round((bugun-new Date(2026,4,25))/864e5));
+let y=new Date(bugun.getFullYear(),4,25);if(y<bugun||y.getFullYear()===2026)y=new Date(Math.max(2027,y<bugun?bugun.getFullYear()+1:bugun.getFullYear()),4,25);
 const kala=Math.round((y-bugun)/864e5),o=$('sayac');o.textContent='';
-if(t){const g=Math.floor((bugun-new Date(t+'T00:00'))/864e5);const b=el('p',g+' gündür biz 💕');b.style.cssText='font-size:1.7rem;font-weight:800;margin:0';o.append(b)}
-o.append(el('p',kala?`25 Mayıs’a ${kala} gün kaldı 🎉`:'Bugün bizim günümüz! 🎉'));
+const soz=['İyi ki sen ❤️','Seninle her gün güzel 🌸','En sevdiğim yer yanın 💕','Birlikte her şey kolay 🤍','Bugün de seni seçiyorum 💖','Gülüşün yeter ✨','Sen benim evimsin 🏡'];
+o.append(el('div','💞','kalpler'),el('div','B & U','isimler'),el('div',String(g),'gun'),el('div','gündür birlikteyiz'),el('small','25 Mayıs 2026’dan beri'));
+const kutular=el('div','','kutular');for(const [n,t] of [[Math.floor(g/7),'hafta'],[g*24,'saat'],[kala,'gün sonra 1. yıl']]){const k=el('div');k.append(el('b',n.toLocaleString('tr-TR')),el('span',y.getFullYear()>2027&&t.includes('yıl')?'gün sonra yıl dönümü':t));kutular.append(k)}
+o.append(kutular,el('p',soz[g%soz.length],'soz'));
 const h=$('hayaller');h.textContent='';
 hepsi('hayaller/').sort((a,b)=>a.z-b.z).forEach(x=>{const k=el('article'),ust=el('div','','satir'),c=el('div','','cubuk'),ic=el('i'),alt=el('div','','satir'),g=el('input'),e=el('button','Biriktir','ana'),sl=el('button','Sil');
 ust.append(el('h2',x.ad),el('strong',x.var>=x.hedef?'Oldu 🥳':tl(x.var)+' / '+tl(x.hedef)));ic.style.width=Math.min(100,x.var/x.hedef*100)+'%';c.append(ic);
@@ -171,9 +184,8 @@ if(kalan(b))alt.append(g,o);al.append(d,x);al.style.marginTop='8px';
 k.append(ust,el('small',not),c,alt,al);$('liste').append(k)});
 bizCiz();gecmisCiz();
 }
-const sekme=id=>{for(const n of['borc','plan','gecmis','yedek'])$(n).hidden=n!==id;document.querySelectorAll('nav button').forEach(b=>b.className=b.dataset.s===id?'ana':'')};
+const sekme=id=>{for(const n of['borc','plan','gecmis','yedek'])$(n).hidden=n!==id;$('ozet').hidden=$('ortak').parentNode.hidden=id==='plan';document.body.classList.toggle('biz',id==='plan');document.querySelectorAll('nav button').forEach(b=>b.className=b.dataset.s===id?'ana':'')};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>sekme(b.dataset.s));
-$('tanisma').onchange=()=>{yaz('ayar/biz',{tanisma:$('tanisma').value});log('Tanışma tarihi kaydedildi ❤️')};
 $('hf').onsubmit=e=>{e.preventDefault();const hedef=sayi($('htutar').value),ad=$('had').value.trim();if(!hedef||!ad)return;const id=yeniId();yaz('hayaller/'+id,{id,ad,hedef,var:0,z:Date.now()});log(`Yeni hayal: ${ad} ✨`);e.target.reset()};
 $('ekle').onsubmit=e=>{e.preventDefault();const t=sayi($('tutar').value),ad=$('ad').value.trim();if(!t||!ad)return;
 const eskisi=v.borclar.find(x=>x.id===duzen),id=eskisi?eskisi.id:yeniId();
